@@ -1,69 +1,81 @@
-import Image from "next/image";
+"use client";
+
+import { motion } from "framer-motion";
+import { Sparkles, Users, UserRound, Trophy } from "lucide-react";
+import TeamManager from "./components/TeamManager";
+import PlayerManager from "./components/PlayerManager";
+import CompetitionManager from "./components/CompetitionManager";
+
+const container = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.12, delayChildren: 0.1 } },
+};
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 24 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
+};
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <div className="aurora" />
+
+      <main className="min-h-screen px-6 py-12 md:px-12">
+        <motion.div
+          variants={container}
+          initial="hidden"
+          animate="show"
+          className="mx-auto max-w-7xl" // Increased max-width for 3 columns
+        >
+          {/* Header */}
+          <motion.header variants={fadeUp} className="mb-12">
+            <div className="flex items-center gap-3">
+              <span className="grid place-items-center h-11 w-11 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/30">
+                <Sparkles className="h-5 w-5 text-white" />
+              </span>
+              <div>
+                <h1 className="text-2xl md:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                  Sport Player — Ubiquitous Language
+                </h1>
+                <p className="text-sm text-slate-400">
+                  Domain-Driven Design · Spring Boot · Next.js · PostgreSQL
+                </p>
+              </div>
+            </div>
+          </motion.header>
+
+          {/* Bento grid: 3 columns on large screens */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-indigo-500/20 blur-3xl transition-all duration-700 group-hover:bg-indigo-500/30" />
+              <div className="flex items-center gap-2 mb-5">
+                <Users className="h-5 w-5 text-indigo-400" />
+                <h2 className="text-lg font-semibold">Teams</h2>
+              </div>
+              <TeamManager />
+            </motion.section>
+
+            <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-emerald-500/20 blur-3xl transition-all duration-700 group-hover:bg-emerald-500/30" />
+              <div className="flex items-center gap-2 mb-5">
+                <UserRound className="h-5 w-5 text-emerald-400" />
+                <h2 className="text-lg font-semibold">Players</h2>
+              </div>
+              <PlayerManager />
+            </motion.section>
+
+            <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-violet-500/20 blur-3xl transition-all duration-700 group-hover:bg-violet-500/30" />
+              <div className="flex items-center gap-2 mb-5">
+                <Trophy className="h-5 w-5 text-violet-400" />
+                <h2 className="text-lg font-semibold">Competitions</h2>
+              </div>
+              <CompetitionManager />
+            </motion.section>
+          </div>
+        </motion.div>
       </main>
-    </div>
+    </>
   );
 }
