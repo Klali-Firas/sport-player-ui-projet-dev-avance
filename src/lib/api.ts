@@ -1,4 +1,12 @@
-import { Player, Team, CreatePlayerRequest, CreateTeamRequest } from "@/types";
+import {
+    Player,
+    Team,
+    CreatePlayerRequest,
+    CreateTeamRequest,
+    CreateTrainingRequest,
+    ScheduleTrainingRequest,
+    TrainingResponse,
+} from "@/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -54,6 +62,22 @@ export const CompetitionApi = {
         }),
     registerTeam: (compId: number, data: RegisterTeamRequest) =>
         fetchApi<void>(`/api/v1/competitions/${compId}/register`, {
+            method: "POST",
+            body: JSON.stringify(data),
+        }),
+};
+
+// --- Training API ---
+export const TrainingApi = {
+    getByPlayer: (playerId: number) =>
+        fetchApi<TrainingResponse[]>(`/api/v1/trainings/player/${playerId}`),
+    create: (data: CreateTrainingRequest) =>
+        fetchApi<TrainingResponse>("/api/v1/trainings/create", {
+            method: "POST",
+            body: JSON.stringify(data),
+        }),
+    schedule: (data: ScheduleTrainingRequest) =>
+        fetchApi<TrainingResponse>("/api/v1/trainings", {
             method: "POST",
             body: JSON.stringify(data),
         }),

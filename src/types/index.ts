@@ -47,3 +47,28 @@ export interface CreateCompetitionRequest {
 export interface RegisterTeamRequest {
     teamId: number;
 }
+
+export type TrainingType = "CARDIO" | "STRENGTH" | "TACTICAL" | "RECOVERY";
+export type Intensity = "LOW" | "MEDIUM" | "HIGH";
+
+export interface TrainingResponse {
+    id: number;
+    playerId: number | null;
+    type: TrainingType;
+    intensity: Intensity;
+    durationMinutes: number;
+    scheduledDate: string | null;
+    notes: string | null;
+}
+
+export interface CreateTrainingRequest {
+    type: TrainingType;
+    intensity: Intensity;
+    durationMinutes: number;
+    notes: string;
+}
+
+export interface ScheduleTrainingRequest extends CreateTrainingRequest {
+    playerId: number;
+    scheduledDate: string;
+}

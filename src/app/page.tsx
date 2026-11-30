@@ -1,10 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Sparkles, Users, UserRound, Trophy } from "lucide-react";
+import { Sparkles, Users, UserRound, Trophy, Dumbbell } from "lucide-react";
 import TeamManager from "./components/TeamManager";
 import PlayerManager from "./components/PlayerManager";
 import CompetitionManager from "./components/CompetitionManager";
+import TrainingManager from "./components/TrainingManager";
 
 const container = {
   hidden: {},
@@ -13,7 +14,7 @@ const container = {
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const } },
 };
 
 export default function Home() {
@@ -45,8 +46,8 @@ export default function Home() {
             </div>
           </motion.header>
 
-          {/* Bento grid: 3 columns on large screens */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Bento grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
               <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-indigo-500/20 blur-3xl transition-all duration-700 group-hover:bg-indigo-500/30" />
               <div className="flex items-center gap-2 mb-5">
@@ -72,6 +73,15 @@ export default function Home() {
                 <h2 className="text-lg font-semibold">Competitions</h2>
               </div>
               <CompetitionManager />
+            </motion.section>
+
+            <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-cyan-500/20 blur-3xl transition-all duration-700 group-hover:bg-cyan-500/30" />
+              <div className="flex items-center gap-2 mb-5">
+                <Dumbbell className="h-5 w-5 text-cyan-400" />
+                <h2 className="text-lg font-semibold">Trainings</h2>
+              </div>
+              <TrainingManager />
             </motion.section>
           </div>
         </motion.div>
