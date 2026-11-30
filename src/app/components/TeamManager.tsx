@@ -3,37 +3,68 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Loader2, Trophy } from "lucide-react";
-import { Team, CreateTeamRequest } from "@/types";
-import { TeamApi } from "@/lib/api";
+import { toast } from "sonner";
+import { SportCategory, Team, CreateTeamRequest } from "@/types";
+import { SportCategoryApi, TeamApi } from "@/lib/api";
 
 export default function TeamManager() {
     const [teams, setTeams] = useState<Team[]>([]);
+    const [categories, setCategories] = useState<SportCategory[]>([]);
     const [name, setName] = useState("");
+    const [sportCategoryId, setSportCategoryId] = useState("0");
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
     const loadTeams = async () => {
-        setLoading(true);
         try {
-            setTeams(await TeamApi.getAll());
-        } catch (e) {
-            console.error(e);
+            const [teamData, categoryData] = await Promise.all([TeamApi.getAll(), SportCategoryApi.getAll()]);
+            setTeams(teamData);
+            setCategories(categoryData);
+        } catch (error) {
+            console.error(error);
+            toast.error(error instanceof Error ? error.message : "Could not load teams and categories.");
         } finally {
             setLoading(false);
         }
     };
 
-    useEffect(() => { loadTeams(); }, []);
+    useEffect(() => {
+        let cancelled = false;
+        Promise.all([TeamApi.getAll(), SportCategoryApi.getAll()])
+            .then(([teamData, categoryData]) => {
+                if (!cancelled) {
+                    setTeams(teamData);
+                    setCategories(categoryData);
+                }
+            })
+            .catch((error: unknown) => {
+                if (!cancelled) {
+                    console.error(error);
+                    toast.error(error instanceof Error ? error.message : "Could not load teams and categories.");
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+        return () => { cancelled = true; };
+    }, []);
 
     const handleCreate = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!name.trim()) return;
         setSaving(true);
         try {
-            const req: CreateTeamRequest = { name: name.trim(), sportCategoryId: null };
+            const req: CreateTeamRequest = {
+                name: name.trim(),
+                sportCategoryId: sportCategoryId === "0" ? null : Number(sportCategoryId),
+            };
             await TeamApi.create(req);
             setName("");
+            setSportCategoryId("0");
             await loadTeams();
+            toast.success("Team created.");
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : "Could not create team.");
         } finally {
             setSaving(false);
         }
@@ -50,6 +81,25 @@ export default function TeamManager() {
                      placeholder:text-slate-500 outline-none transition
                      focus:border-indigo-400/60 focus:bg-white/10 focus:ring-2 focus:ring-indigo-500/20"
                 />
+                <select
+                    value={sportCategoryId}
+                    onChange={(event) => setSportCategoryId(event.target.value)}
+                    onFocus={() => {
+                        void SportCategoryApi.getAll()
+                            .then(setCategories)
+                            .catch((error: unknown) => {
+                                toast.error(error instanceof Error ? error.message : "Could not load sport categories.");
+                            });
+                    }}
+                    aria-label="Sport category"
+                    className="max-w-40 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-sm outline-none
+                     focus:border-indigo-400/60 focus:ring-2 focus:ring-indigo-500/20"
+                >
+                    <option value="0" className="bg-slate-900">No category</option>
+                    {categories.map((category) => (
+                        <option key={category.id} value={category.id} className="bg-slate-900">{category.name}</option>
+                    ))}
+                </select>
                 <motion.button
                     type="submit"
                     whileHover={{ scale: 1.04 }}
@@ -71,7 +121,7 @@ export default function TeamManager() {
             ) : (
                 <ul className="space-y-2">
                     <AnimatePresence initial={false}>
-                        {teams.map((team, i) => (
+                        {teams.map((team) => (
                             <motion.li
                                 key={team.id}
                                 layout
@@ -87,7 +137,14 @@ export default function TeamManager() {
                                     <span className="grid place-items-center h-8 w-8 rounded-lg bg-indigo-500/15 text-indigo-300">
                                         <Trophy className="h-4 w-4" />
                                     </span>
-                                    <span className="font-medium text-slate-100">{team.name}</span>
+                                    <span>
+                                        <span className="block font-medium text-slate-100">{team.name}</span>
+                                        {team.sportCategoryId !== null && (
+                                            <span className="block text-xs text-slate-400">
+                                                {categories.find((category) => category.id === team.sportCategoryId)?.name ?? `Category #${team.sportCategoryId}`}
+                                            </span>
+                                        )}
+                                    </span>
                                 </div>
                                 <span className="text-xs text-slate-500 tabular-nums">#{team.id}</span>
                             </motion.li>

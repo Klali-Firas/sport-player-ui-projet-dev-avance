@@ -118,6 +118,18 @@ export default function TrainingManager() {
                         setSessions([]);
                         setPlayerId(Number(event.target.value));
                     }}
+                    onFocus={async () => {
+                        try {
+                            const data = await PlayerApi.getAll();
+                            setPlayers(data);
+                            if (!data.some((player) => player.id === playerId)) {
+                                setPlayerId(data[0]?.id ?? 0);
+                            }
+                        } catch (error) {
+                            console.error(error);
+                            toast.error(error instanceof Error ? error.message : "Could not load players.");
+                        }
+                    }}
                     className={`${field} w-full`}
                     aria-label="Player"
                 >

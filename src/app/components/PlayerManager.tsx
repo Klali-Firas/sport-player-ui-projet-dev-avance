@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Loader2, UserRound } from "lucide-react";
+import { toast } from "sonner";
 import { Player, Team, CreatePlayerRequest } from "@/types";
 import { PlayerApi, TeamApi } from "@/lib/api";
 
@@ -27,14 +28,35 @@ export default function PlayerManager() {
             setPlayers(p);
             setTeams(t);
             if (t.length > 0 && teamId === 0) setTeamId(t[0].id);
-        } catch (e) {
-            console.error(e);
+        } catch (error) {
+            console.error(error);
+            toast.error(error instanceof Error ? error.message : "Could not load players and teams.");
         } finally {
             setLoading(false);
         }
     };
 
-    useEffect(() => { loadData(); }, []);
+    useEffect(() => {
+        let cancelled = false;
+        Promise.all([PlayerApi.getAll(), TeamApi.getAll()])
+            .then(([playerData, teamData]) => {
+                if (!cancelled) {
+                    setPlayers(playerData);
+                    setTeams(teamData);
+                    if (teamData.length > 0) setTeamId((current) => current === 0 ? teamData[0].id : current);
+                }
+            })
+            .catch((error: unknown) => {
+                if (!cancelled) {
+                    console.error(error);
+                    toast.error(error instanceof Error ? error.message : "Could not load players and teams.");
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+        return () => { cancelled = true; };
+    }, []);
 
     const teamName = (id: number) => teams.find((t) => t.id === id)?.name ?? "—";
 
@@ -75,7 +97,19 @@ export default function PlayerManager() {
                         {POSITIONS.map((p) => <option key={p} value={p} className="bg-slate-900">{p}</option>)}
                     </select>
                 </div>
-                <select value={teamId} onChange={(e) => setTeamId(Number(e.target.value))} className={`${field} w-full`}>
+                <select
+                    value={teamId}
+                    onChange={(e) => setTeamId(Number(e.target.value))}
+                    onFocus={async () => {
+                        try {
+                            setTeams(await TeamApi.getAll());
+                        } catch (error) {
+                            console.error(error);
+                            toast.error(error instanceof Error ? error.message : "Could not load teams.");
+                        }
+                    }}
+                    className={`${field} w-full`}
+                >
                     <option value={0} className="bg-slate-900">Select a team…</option>
                     {teams.map((t) => <option key={t.id} value={t.id} className="bg-slate-900">{t.name}</option>)}
                 </select>

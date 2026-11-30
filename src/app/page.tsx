@@ -1,11 +1,20 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Sparkles, Users, UserRound, Trophy, Dumbbell } from "lucide-react";
+import { Sparkles, Users, UserRound, Trophy, Dumbbell, Award, Building2, ClipboardList, Package } from "lucide-react";
 import TeamManager from "./components/TeamManager";
 import PlayerManager from "./components/PlayerManager";
 import CompetitionManager from "./components/CompetitionManager";
 import TrainingManager from "./components/TrainingManager";
+import Dashboard from "./components/Dashboard";
+import {
+  AchievementManager,
+  EquipmentManager,
+  FacilityManager,
+  RegulationManager,
+  SportCategoryManager,
+  StaffManager,
+} from "./components/DomainManagers";
 
 const container = {
   hidden: {},
@@ -46,8 +55,9 @@ export default function Home() {
             </div>
           </motion.header>
 
-          {/* Bento grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+          <Dashboard />
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 2xl:grid-cols-3">
             <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
               <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-indigo-500/20 blur-3xl transition-all duration-700 group-hover:bg-indigo-500/30" />
               <div className="flex items-center gap-2 mb-5">
@@ -82,6 +92,60 @@ export default function Home() {
                 <h2 className="text-lg font-semibold">Trainings</h2>
               </div>
               <TrainingManager />
+            </motion.section>
+
+            <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-amber-500/20 blur-3xl transition-all duration-700 group-hover:bg-amber-500/30" />
+              <div className="flex items-center gap-2 mb-5">
+                <Dumbbell className="h-5 w-5 text-amber-300" />
+                <h2 className="text-lg font-semibold">Sport Categories</h2>
+              </div>
+              <SportCategoryManager />
+            </motion.section>
+
+            <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-teal-500/20 blur-3xl transition-all duration-700 group-hover:bg-teal-500/30" />
+              <div className="flex items-center gap-2 mb-5">
+                <Users className="h-5 w-5 text-teal-300" />
+                <h2 className="text-lg font-semibold">Staff</h2>
+              </div>
+              <StaffManager />
+            </motion.section>
+
+            <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-orange-500/20 blur-3xl transition-all duration-700 group-hover:bg-orange-500/30" />
+              <div className="flex items-center gap-2 mb-5">
+                <Package className="h-5 w-5 text-orange-300" />
+                <h2 className="text-lg font-semibold">Equipment</h2>
+              </div>
+              <EquipmentManager />
+            </motion.section>
+
+            <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-blue-500/20 blur-3xl transition-all duration-700 group-hover:bg-blue-500/30" />
+              <div className="flex items-center gap-2 mb-5">
+                <Building2 className="h-5 w-5 text-blue-300" />
+                <h2 className="text-lg font-semibold">Facilities</h2>
+              </div>
+              <FacilityManager />
+            </motion.section>
+
+            <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-yellow-500/20 blur-3xl transition-all duration-700 group-hover:bg-yellow-500/30" />
+              <div className="flex items-center gap-2 mb-5">
+                <Award className="h-5 w-5 text-yellow-300" />
+                <h2 className="text-lg font-semibold">Achievements</h2>
+              </div>
+              <AchievementManager />
+            </motion.section>
+
+            <motion.section variants={fadeUp} className="glass rounded-2xl p-6 relative overflow-hidden group">
+              <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-purple-500/20 blur-3xl transition-all duration-700 group-hover:bg-purple-500/30" />
+              <div className="flex items-center gap-2 mb-5">
+                <ClipboardList className="h-5 w-5 text-purple-300" />
+                <h2 className="text-lg font-semibold">Regulations</h2>
+              </div>
+              <RegulationManager />
             </motion.section>
           </div>
         </motion.div>

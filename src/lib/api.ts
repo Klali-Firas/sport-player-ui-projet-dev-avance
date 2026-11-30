@@ -6,13 +6,25 @@ import {
     CreateTrainingRequest,
     ScheduleTrainingRequest,
     TrainingResponse,
+    SportCategory,
+    SportCategoryRequest,
+    Staff,
+    StaffRequest,
+    Equipment,
+    EquipmentRequest,
+    Facility,
+    FacilityRequest,
+    Achievement,
+    AchievementRequest,
+    Regulation,
+    RegulationRequest,
+    DashboardOverview,
+    TeamRosterRow,
 } from "@/types";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 // Generic fetch wrapper to handle errors and headers
 async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-    const response = await fetch(`${API_URL}${endpoint}`, {
+    const response = await fetch(endpoint, {
         headers: { "Content-Type": "application/json" },
         ...options,
     });
@@ -81,4 +93,35 @@ export const TrainingApi = {
             method: "POST",
             body: JSON.stringify(data),
         }),
+};
+
+function createResourceApi<Item, Request>(resource: string) {
+    return {
+        getAll: () => fetchApi<Item[]>(`/api/v1/${resource}`),
+        getById: (id: number) => fetchApi<Item>(`/api/v1/${resource}/${id}`),
+        create: (data: Request) =>
+            fetchApi<Item>(`/api/v1/${resource}`, {
+                method: "POST",
+                body: JSON.stringify(data),
+            }),
+        update: (id: number, data: Request) =>
+            fetchApi<Item>(`/api/v1/${resource}/${id}`, {
+                method: "PUT",
+                body: JSON.stringify(data),
+            }),
+        delete: (id: number) =>
+            fetchApi<void>(`/api/v1/${resource}/${id}`, { method: "DELETE" }),
+    };
+}
+
+export const SportCategoryApi = createResourceApi<SportCategory, SportCategoryRequest>("sport-categories");
+export const StaffApi = createResourceApi<Staff, StaffRequest>("staff");
+export const EquipmentApi = createResourceApi<Equipment, EquipmentRequest>("equipment");
+export const FacilityApi = createResourceApi<Facility, FacilityRequest>("facilities");
+export const AchievementApi = createResourceApi<Achievement, AchievementRequest>("achievements");
+export const RegulationApi = createResourceApi<Regulation, RegulationRequest>("regulations");
+
+export const DashboardApi = {
+    getOverview: () => fetchApi<DashboardOverview>("/api/v1/dashboard/overview"),
+    getTeamRoster: () => fetchApi<TeamRosterRow[]>("/api/v1/dashboard/team-roster"),
 };
