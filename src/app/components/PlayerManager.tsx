@@ -6,6 +6,7 @@ import { Plus, Loader2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Player, Team, CreatePlayerRequest } from "@/types";
 import { PlayerApi, TeamApi } from "@/lib/api";
+import { usePlayerEvents } from "./PlayerEventProvider";
 
 const POSITIONS = ["GOALKEEPER", "DEFENDER", "MIDFIELDER", "FORWARD"];
 
@@ -20,6 +21,7 @@ export default function PlayerManager() {
     const [dob, setDob] = useState("");
     const [position, setPosition] = useState("FORWARD");
     const [teamId, setTeamId] = useState<number>(0);
+    const { latestEvent } = usePlayerEvents();
 
     const loadData = async () => {
         setLoading(true);
@@ -57,6 +59,22 @@ export default function PlayerManager() {
             });
         return () => { cancelled = true; };
     }, []);
+
+    useEffect(() => {
+        if (!latestEvent) return;
+        let cancelled = false;
+        PlayerApi.getAll()
+            .then((playerData) => {
+                if (!cancelled) setPlayers(playerData);
+            })
+            .catch((error: unknown) => {
+                if (!cancelled) {
+                    console.error(error);
+                    toast.error("Player created, but the live player list could not refresh.");
+                }
+            });
+        return () => { cancelled = true; };
+    }, [latestEvent]);
 
     const teamName = (id: number) => teams.find((t) => t.id === id)?.name ?? "—";
 

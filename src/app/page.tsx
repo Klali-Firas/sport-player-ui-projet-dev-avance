@@ -7,6 +7,7 @@ import PlayerManager from "./components/PlayerManager";
 import CompetitionManager from "./components/CompetitionManager";
 import TrainingManager from "./components/TrainingManager";
 import Dashboard from "./components/Dashboard";
+import { PlayerEventProvider } from "./components/PlayerEventProvider";
 import {
   AchievementManager,
   EquipmentManager,
@@ -55,6 +56,7 @@ export default function Home() {
             </div>
           </motion.header>
 
+          <PlayerEventProvider>
           <Dashboard />
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 2xl:grid-cols-3">
@@ -148,6 +150,7 @@ export default function Home() {
               <RegulationManager />
             </motion.section>
           </div>
+          </PlayerEventProvider>
         </motion.div>
       </main>
     </>
